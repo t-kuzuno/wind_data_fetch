@@ -33,25 +33,35 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
-        run: pip install cfgrib xarray numpy
+        run: pip install cfgrib xarray numpy Pillow
 
       - name: Find latest available GFS cycle
         id: cycle
         run: python .github/scripts/find_latest_gfs.py
 
-      - name: Download GFS data
+      - name: Download GFS 1.00° data
         run: |
           URL="https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_1p00.pl?dir=%2Fgfs.${{ steps.cycle.outputs.date }}%2F${{ steps.cycle.outputs.hour }}%2Fatmos&file=gfs.t${{ steps.cycle.outputs.hour }}z.pgrb2.1p00.f000&var_UGRD=on&var_VGRD=on&lev_250_mb=on"
           echo "Downloading: $URL"
-          curl -f --retry 3 --retry-delay 10 -o gfs.grib2 "$URL"
+          curl -f --retry 3 --retry-delay 10 -o gfs_1p00.grib2 "$URL"
 
       - name: Convert to JSON
-        run: python gfs2json.py gfs.grib2 -o gfs-wind.json -l 250
+        run: python gfs2json.py gfs_1p00.grib2 -o gfs-wind.json -l 250
+
+      - name: Download GFS 0.25° data
+        run: |
+          URL="https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.${{ steps.cycle.outputs.date }}%2F${{ steps.cycle.outputs.hour }}%2Fatmos&file=gfs.t${{ steps.cycle.outputs.hour }}z.pgrb2.0p25.f000&var_UGRD=on&var_VGRD=on&lev_250_mb=on"
+          echo "Downloading: $URL"
+          curl -f --retry 3 --retry-delay 10 -o gfs_0p25.grib2 "$URL"
+
+      - name: Convert to PNG
+        run: python gfs2png.py gfs_0p25.grib2 -o gfs-wind.png -l 250
 
       - name: Prepare Pages content
         run: |
           mkdir -p _site
           cp gfs-wind.json _site/
+          cp gfs-wind.png _site/
           cp index.html _site/
 
       - name: Setup Pages

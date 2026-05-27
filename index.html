@@ -14,9 +14,12 @@
 <body>
 <h1>GFS Wind Data — 250 hPa</h1>
 <div class="info" id="meta">Loading metadata…</div>
-<h2>JSON Endpoint</h2>
-<p><a href="gfs-wind.json"><code>gfs-wind.json</code></a></p>
-<h2>Fields</h2>
+  <h2>Wind Speed Map (0.25°)</h2>
+  <img src="gfs-wind.png" alt="GFS 250hPa wind speed" style="width:100%;max-width:720px;border:1px solid #d0d7de;border-radius:6px">
+  <p>Grayscale wind speed &radic;(<i>u</i>&sup2;+<i>v</i>&sup2;) / 100 &middot; 255. White = 100+ m/s.</p>
+  <h2>JSON Endpoint (1.00°)</h2>
+  <p><a href="gfs-wind.json"><code>gfs-wind.json</code></a></p>
+  <h2>Fields</h2>
 <table>
 <tr><td><code>nx</code>, <code>ny</code></td><td>Grid dimensions</td></tr>
 <tr><td><code>lo1</code>, <code>la1</code></td><td>Origin longitude / latitude</td></tr>
