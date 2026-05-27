@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GFS Wind Data — 250 hPa</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #333; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  a { color: #0366d6; }
+  .info { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>GFS Wind Data — 250 hPa</h1>
+<div class="info" id="meta">Loading metadata…</div>
+<h2>JSON Endpoint</h2>
+<p><a href="gfs-wind.json"><code>gfs-wind.json</code></a></p>
+<h2>Fields</h2>
+<table>
+<tr><td><code>nx</code>, <code>ny</code></td><td>Grid dimensions</td></tr>
+<tr><td><code>lo1</code>, <code>la1</code></td><td>Origin longitude / latitude</td></tr>
+<tr><td><code>dx</code>, <code>dy</code></td><td>Grid spacing (degrees)</td></tr>
+<tr><td><code>level</code></td><td>Pressure level (hPa)</td></tr>
+<tr><td><code>timestamp</code></td><td>GFS model timestamp</td></tr>
+<tr><td><code>forecast_hour</code></td><td>Forecast hour offset</td></tr>
+<tr><td><code>u</code>, <code>v</code></td><td>Wind component arrays (m/s, flattened row-major)</td></tr>
+</table>
+<script>
+fetch('gfs-wind.json')
+  .then(r => r.json())
+  .then(d => {
+    const umin = Math.min(...d.u), umax = Math.max(...d.u);
+    const vmin = Math.min(...d.v), vmax = Math.max(...d.v);
+    document.getElementById('meta').innerHTML =
+      `<strong>Timestamp:</strong> ${d.timestamp}<br>` +
+      `<strong>Forecast hour:</strong> f${String(d.forecast_hour).padStart(3,'0')}<br>` +
+      `<strong>Grid:</strong> ${d.nx} × ${d.ny} (${d.dx}° × ${Math.abs(d.dy)}°)<br>` +
+      `<strong>Level:</strong> ${d.level} hPa<br>` +
+      `<strong>U range:</strong> ${umin.toFixed(2)} – ${umax.toFixed(2)} m/s<br>` +
+      `<strong>V range:</strong> ${vmin.toFixed(2)} – ${vmax.toFixed(2)} m/s`;
+  })
+  .catch(() => document.getElementById('meta').textContent = 'Could not load data.');
+</script>
+</body>
+</html>
